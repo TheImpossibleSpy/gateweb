@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import AppShell from '../components/layout/AppShell';
+
+interface Props {
+	title?: string;
+    rightPanel?: any; // To allow passing slots to the React component
+}
+
+const { title = "GATE Mechanical Prep" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content="GATE Mechanical Engineering Preparation" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvLMwULGLhh9B" crossorigin="anonymous">
+		<title>{title}</title>
+	</head>
+	<body>
+        <AppShell client:load>
+            <div slot="leftPanel" class="h-full">
+                <slot name="left-panel">
+                    <div class="p-4 text-sm text-slate-500">Navigation Loading...</div>
+                </slot>
+            </div>
+
+            <div slot="centerPanel" class="h-full">
+                <slot />
+            </div>
+
+            <div slot="rightPanel" class="h-full">
+                <slot name="right-panel">
+                    <div class="p-4 text-center text-slate-400 text-sm">
+                        Select a subtopic to view formulas.
+                    </div>
+                </slot>
+            </div>
+        </AppShell>
+	</body>
+</html>
