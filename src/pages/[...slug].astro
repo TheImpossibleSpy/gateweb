@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import MainLayout from '../layouts/MainLayout.astro';
+import TreeNav from '../components/nav/TreeNav';
+import FormulaGrid from '../components/formulas/FormulaGrid';
+import Toolbar from '../components/content/Toolbar';
+import { getSyllabusTree } from '../utils/content';
+
+// 1. Generate paths for ALL entries (folders and files)
+export async function getStaticPaths() {
+  const entries = await getCollection('syllabus');
+
+  return entries.map(entry => {
+      // Determine the URL slug
+      const slugParts = entry.slug.split('/');
+      const isIndex = slugParts[slugParts.length - 1] === 'index';
+      const cleanSlug = isIndex ? slugParts.slice(0, -1).join('/') : entry.slug;
+
+      // If it's the root index (e.g. just 'index.md' in collection root? - usually collections are inside folders)
+      // If cleanSlug is empty, it maps to undefined, which is root '/'
+
+      return {
+          params: { slug: cleanSlug || undefined },
+          props: { entry }
+      };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await entry.render();
+
+// 2. Fetch Tree Data
+const tree = await getSyllabusTree();
+
+// 3. Current Slug for highlighting
+const slugParts = entry.slug.split('/');
+const isIndex = slugParts[slugParts.length - 1] === 'index';
+const currentSlug = isIndex ? slugParts.slice(0, -1).join('/') : entry.slug;
+
+// 4. Formulas
+const formulas = entry.data.formulas || [];
+
+// 5. Excerpt for Prompt (simplified: just description or title)
+const excerpt = `Topic: ${entry.data.title}. Type: ${entry.data.type}.`;
+---
+
+<MainLayout title={`${entry.data.title} | GATE Prep`}>
+
+    <div slot="left-panel">
+        <TreeNav client:load tree={tree} currentSlug={currentSlug} />
+    </div>
+
+    <div class="h-full flex flex-col">
+        <Toolbar
+            client:load
+            title={entry.data.title}
+            excerpt={excerpt}
+            slug={currentSlug}
+        />
+        <div class="flex-1 overflow-y-auto p-8 max-w-4xl mx-auto w-full prose prose-slate dark:prose-invert prose-headings:font-bold prose-a:text-blue-600">
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-slate-50 mb-4">{entry.data.title}</h1>
+            <Content />
+        </div>
+    </div>
+
+    <div slot="right-panel">
+        {formulas.length > 0 ? (
+            <FormulaGrid client:load formulas={formulas} />
+        ) : (
+            <div class="p-8 text-center text-slate-400">
+                <p class="text-sm">No formulas defined for this section.</p>
+            </div>
+        )}
+    </div>
+
+</MainLayout>
